@@ -1,0 +1,3 @@
+"""
+Browser integration components
+"""
