@@ -1,0 +1,34 @@
+{
+  "manifest_version": 3,
+  "name": "SpeedDL Integration",
+  "version": "1.1.0",
+  "description": "Send browser downloads straight to SpeedDL for multi-threaded, resumable downloading",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEApLFJkmblctLg8m7TDvqqUTeqpvkY66FQBY/yK55tJgXEzuswlJpGu+HvCfM3JYhZlPiZTU0sMI1+tLF/O+WWKfrAvp5ak+qC2nrqnDoDhUkBNj1wC8I5xsz/byPgQtIWuuUNDngpEVkkdR/eooqpOm1HECft92Hb60vvsMf1vNd58IElTK9w740pO08vM7GrX2Hq7dqYMrGgIvNXp37NlJInvYxDMX31GZYANwugYldWScBDuz6eHCoxBT0010KUVKH5GzaZiev7o7iRgcKjlmLV/rCX5zzAmtSCBTzzZN3oRFHSXVM8yyP9puXmLmEF49FGCvhyu1jAtQSyLj2cKQIDAQAB",
+  "permissions": [
+    "downloads",
+    "nativeMessaging",
+    "contextMenus",
+    "storage",
+    "notifications"
+  ],
+  "host_permissions": [
+    "<all_urls>"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "action": {
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    },
+    "default_title": "SpeedDL",
+    "default_popup": "popup.html"
+  },
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  }
+}

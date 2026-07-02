@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>SpeedDL</title>
+  <style>
+    :root {
+      --primary: #7c5cff;
+      --primary-dark: #5a3fd6;
+      --surface: #1c1b22;
+      --surface-container: #26242e;
+      --surface-container-high: #302e3a;
+      --on-surface: #e7e0ec;
+      --on-surface-variant: #b0a9bd;
+      --outline: #4a4658;
+      --success: #4CAF7D;
+      --error: #f2b8b5;
+    }
+
+    body {
+      width: 320px;
+      margin: 0;
+      padding: 16px;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      font-size: 14px;
+      background: linear-gradient(160deg, var(--surface) 0%, #201f2b 100%);
+      color: var(--on-surface);
+    }
+
+    .header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .header img {
+      width: 28px;
+      height: 28px;
+    }
+
+    h2 {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: 0.2px;
+    }
+
+    .input-group {
+      margin-bottom: 14px;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 6px;
+      color: var(--on-surface-variant);
+      font-weight: 500;
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+
+    input[type="text"] {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--outline);
+      border-radius: 12px;
+      box-sizing: border-box;
+      font-size: 13px;
+      background: var(--surface-container-high);
+      color: var(--on-surface);
+    }
+
+    input[type="text"]:focus {
+      outline: none;
+      border-color: var(--primary);
+    }
+
+    button {
+      width: 100%;
+      padding: 11px;
+      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+      color: white;
+      border: none;
+      border-radius: 12px;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 600;
+      transition: transform 0.05s ease, opacity 0.15s ease;
+    }
+
+    button:hover {
+      opacity: 0.92;
+    }
+
+    button:active {
+      transform: translateY(1px);
+    }
+
+    .checkbox-group {
+      margin: 14px 0;
+      background: var(--surface-container);
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+
+    .checkbox-group label {
+      display: flex;
+      align-items: center;
+      cursor: pointer;
+      font-weight: normal;
+      text-transform: none;
+      color: var(--on-surface);
+      margin: 0;
+      font-size: 13px;
+    }
+
+    .checkbox-group input[type="checkbox"] {
+      margin-right: 8px;
+      accent-color: var(--primary);
+      width: 15px;
+      height: 15px;
+    }
+
+    .status {
+      margin-top: 10px;
+      padding: 9px;
+      border-radius: 10px;
+      text-align: center;
+      display: none;
+      font-size: 13px;
+    }
+
+    .status.success {
+      background-color: rgba(76, 175, 125, 0.18);
+      color: var(--success);
+      border: 1px solid rgba(76, 175, 125, 0.35);
+    }
+
+    .status.error {
+      background-color: rgba(242, 184, 181, 0.15);
+      color: var(--error);
+      border: 1px solid rgba(242, 184, 181, 0.35);
+    }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <img src="icons/icon48.png" alt="SpeedDL">
+    <h2>SpeedDL</h2>
+  </div>
+
+  <div class="input-group">
+    <label for="urlInput">Download URL</label>
+    <input type="text" id="urlInput" placeholder="https://example.com/file.zip">
+  </div>
+
+  <div class="checkbox-group">
+    <label>
+      <input type="checkbox" id="interceptDownloads">
+      Send all browser downloads to SpeedDL
+    </label>
+  </div>
+
+  <button id="downloadBtn">Download with SpeedDL</button>
+
+  <div class="status" id="status"></div>
+
+  <script src="popup.js"></script>
+</body>
+</html>
