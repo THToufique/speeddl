@@ -26,7 +26,7 @@ class Config:
         "max_retries": 3,
         "chunk_size": 1048576,  # 1MB
         "timeout": 30,
-        "user_agent": "SpeedDL/1.0",
+        "user_agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36",
         "proxy": None,
         "language": "en",
     }

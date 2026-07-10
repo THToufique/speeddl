@@ -248,6 +248,17 @@ class MainWindow(QMainWindow):
                 db_id, download.status.value, download.downloaded_size
             )
 
+    def _make_download(self, url: str, filepath: str, num_connections: int) -> Download:
+        """Build a Download with the configured default headers applied"""
+        download = Download(url, filepath, num_connections=num_connections)
+        # Many hosts/CDNs reject requests that look like a bot; presenting
+        # as a normal browser avoids spurious failures on otherwise-valid links
+        download.headers['User-Agent'] = self.config.get(
+            'user_agent',
+            'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36'
+        )
+        return download
+
     def poll_browser_intake(self):
         """Pull in any downloads captured by the browser extension"""
         tickets = read_pending_tickets()
@@ -261,10 +272,11 @@ class MainWindow(QMainWindow):
             download_path = self.config.get_download_path()
             filepath = str(download_path / filename)
 
-            download = Download(url, filepath, num_connections=self.config.get('num_connections', 8))
+            download = self._make_download(url, filepath, self.config.get('num_connections', 8))
             if ticket.get('referrer'):
                 download.headers['Referer'] = ticket['referrer']
             if ticket.get('user_agent'):
+                # The browser's own User-Agent is more authentic than our default
                 download.headers['User-Agent'] = ticket['user_agent']
 
             self.scheduler.add_download(download, ScheduleType.IMMEDIATE)
@@ -293,7 +305,7 @@ class MainWindow(QMainWindow):
         download_path = self.config.get_download_path()
         filepath = str(download_path / filename)
         
-        download = Download(url, filepath, num_connections=self.config.get('num_connections', 8))
+        download = self._make_download(url, filepath, self.config.get('num_connections', 8))
         self.scheduler.add_download(download, ScheduleType.IMMEDIATE)
         
         self.add_download_to_table(download)
@@ -309,7 +321,7 @@ class MainWindow(QMainWindow):
         if dialog.exec() == QDialog.DialogCode.Accepted:
             url, filepath, num_connections = dialog.get_values()
             
-            download = Download(url, filepath, num_connections=num_connections)
+            download = self._make_download(url, filepath, num_connections)
             self.scheduler.add_download(download, ScheduleType.IMMEDIATE)
             
             self.add_download_to_table(download)
@@ -397,6 +409,10 @@ class MainWindow(QMainWindow):
             # Update status (with a Monet-tinted color for quick scanning)
             status_item = self.downloads_table.item(row, 4)
             status_item.setText(STATUS_LABELS.get(download.status, download.status.value))
+            if download.status == DownloadStatus.FAILED and download.error_message:
+                status_item.setToolTip(download.error_message)
+            else:
+                status_item.setToolTip("")
 
             # Update ETA
             if download.status == DownloadStatus.DOWNLOADING:

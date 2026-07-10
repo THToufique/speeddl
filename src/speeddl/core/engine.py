@@ -104,7 +104,13 @@ class DownloadEngine:
     async def initialize(self):
         """Initialize aiohttp session"""
         timeout = aiohttp.ClientTimeout(total=None, connect=30, sock_read=30)
-        self.session = aiohttp.ClientSession(timeout=timeout)
+        # auto_decompress must stay off: a byte-range slice of a gzip-encoded
+        # response is not a complete gzip stream on its own, so letting
+        # aiohttp try to inflate each chunk independently corrupts (and can
+        # outright crash) multi-connection downloads. We also explicitly
+        # ask servers for identity encoding so they skip compression on
+        # ranged requests in the first place.
+        self.session = aiohttp.ClientSession(timeout=timeout, auto_decompress=False)
     
     async def close(self):
         """Close the session"""
@@ -116,7 +122,8 @@ class DownloadEngine:
         if not self.session:
             await self.initialize()
         
-        request_headers = headers or {}
+        request_headers = {'Accept-Encoding': 'identity'}
+        request_headers.update(headers or {})
         
         try:
             async with self.session.head(url, headers=request_headers, allow_redirects=True) as response:
@@ -176,6 +183,9 @@ class DownloadEngine:
         
         headers = download.headers.copy()
         headers['Range'] = f'bytes={chunk.start + chunk.downloaded}-{chunk.end}'
+        # A byte-range slice of a compressed response can't be decompressed
+        # on its own, so always ask the server to send this range raw.
+        headers['Accept-Encoding'] = 'identity'
         
         try:
             async with self.session.get(download.url, headers=headers) as response:
@@ -257,7 +267,7 @@ class DownloadEngine:
             speed_task = asyncio.create_task(self.calculate_speed(download))
             
             # Wait for all chunks to complete
-            await asyncio.gather(*tasks, return_exceptions=True)
+            results = await asyncio.gather(*tasks, return_exceptions=True)
             speed_task.cancel()
             
             # Check if download was cancelled or paused
@@ -266,6 +276,20 @@ class DownloadEngine:
                 return
             
             if download.status == DownloadStatus.PAUSED:
+                return
+
+            # A chunk task can fail (bad range, connection drop, etc.)
+            # without asyncio.gather raising, since return_exceptions=True
+            # captures it as a value instead. Surface that as a real
+            # failure rather than silently merging a truncated file.
+            errors = [r for r in results if isinstance(r, Exception)]
+            if errors or not all(chunk.completed for chunk in download.chunks):
+                self.cleanup_temp_files(download)
+                download.status = DownloadStatus.FAILED
+                download.error_message = str(errors[0]) if errors else "Download incomplete"
+                download.end_time = time.time()
+                if progress_callback:
+                    progress_callback(download)
                 return
             
             # Merge chunks
